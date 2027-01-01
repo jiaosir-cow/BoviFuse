@@ -1,0 +1,19 @@
+seed,first,second,windows,disagree,stand_stand,stand_lie,stand_walk,lie_stand,lie_lie,lie_walk,walk_stand,walk_lie,walk_walk
+0,Six axes,Global,1962,352,636,22,6,291,947,11,17,5,27
+0,Six axes,Centred,1962,276,626,31,7,203,1029,17,13,5,31
+0,Six axes,Scaled,1962,318,611,45,8,232,1008,9,20,4,25
+0,Global,Centred,1962,157,819,118,7,22,945,7,1,2,41
+0,Global,Scaled,1962,244,786,149,9,67,903,4,10,5,29
+0,Centred,Scaled,1962,274,722,112,8,125,936,4,16,9,30
+1,Six axes,Global,1962,430,605,31,8,360,885,13,13,5,42
+1,Six axes,Centred,1962,341,610,28,6,273,972,13,13,8,39
+1,Six axes,Scaled,1962,343,557,81,6,219,1025,14,19,4,37
+1,Global,Centred,1962,187,850,127,1,39,875,7,7,6,50
+1,Global,Scaled,1962,325,732,238,8,53,862,6,10,10,43
+1,Centred,Scaled,1962,281,711,174,11,74,929,5,10,7,41
+2,Six axes,Global,1962,327,640,28,7,267,956,8,11,6,39
+2,Six axes,Centred,1962,254,624,48,3,178,1043,10,8,7,41
+2,Six axes,Scaled,1962,285,606,61,8,181,1040,10,15,10,31
+2,Global,Centred,1962,175,781,131,6,26,961,3,3,6,45
+2,Global,Scaled,1962,245,743,167,8,45,939,6,14,5,35
+2,Centred,Scaled,1962,229,697,104,9,90,1002,6,15,5,34

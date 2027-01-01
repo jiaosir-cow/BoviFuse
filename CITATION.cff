@@ -1,0 +1,26 @@
+cff-version: 1.2.0
+title: "BoviFuse: Identifying and Mitigating Signal Processing Artefacts in Dairy Cow Lying Detection Using Tail-Mounted Sensors"
+message: "If you use this software, please cite it using the metadata from this file."
+type: software
+authors:
+  - family-names: Jiao
+    given-names: Tengyu
+  - family-names: Zhang
+    given-names: Jianqi
+  - family-names: Zhang
+    given-names: Xiangqing
+  - family-names: Zhang
+    given-names: Yalong
+  - family-names: Jiang
+    given-names: Qinglin
+  - family-names: Yang
+    given-names: Zhanhai
+  - family-names: Zhang
+    given-names: Yihui
+  - family-names: Cheng
+    given-names: Yue
+repository-code: "https://github.com/jiaosir-cow/BoviFuse"
+url: "https://www.cowmata.com/"
+license: MIT
+version: 0.1.0
+date-released: "2026-12-31"
