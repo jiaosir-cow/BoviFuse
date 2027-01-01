@@ -582,82 +582,6 @@ def _plot_smoothing(d, out, want):
     _save(fig, out, "Fig15_smoothing")
 
 
-def generate_overview_diagram(out_path):
-    """Photo-free vector schematic of the BoviFuse pipeline and boundary fix."""
-    _setup()
-    fig = plt.figure(figsize=(9.6, 3.55), dpi=240)
-    ax = fig.add_axes([0.0, 0.0, 1.0, 1.0], xlim=(0, 960), ylim=(0, 355))
-    ax.axis("off")
-
-    def card(x, y, w, h, fc, ec, title, lines, title_color=K, lw=1.0, step=16.0):
-        ax.add_patch(FancyBboxPatch((x, y), w, h, boxstyle="round,pad=0,rounding_size=7", fc=fc, ec=ec, lw=lw))
-        ax.text(x + 12, y + h - 14, title, fontsize=8.8, fontweight="bold", color=title_color, va="top", ha="left")
-        for idx, line in enumerate(lines):
-            ax.text(x + 12, y + h - 34 - idx * step, line, fontsize=7.65, color=AXIS, va="top", ha="left")
-
-    def arrow(x1, y1, x2, y2, col=AXIS):
-        ax.add_patch(FancyArrowPatch((x1, y1), (x2, y2), arrowstyle="-|>,head_length=5,head_width=3",
-                                     color=col, lw=1.15, mutation_scale=1.0))
-
-    ax.text(18, 336, "BoviFuse: boundary-safe nine-axis tail posture recognition", fontsize=10.6, fontweight="bold", color=K, va="center")
-    ax.text(942, 336, "50 Hz → 25 Hz  |  4,108 features  |  causal EMA (α = 0.25)", fontsize=8.2, color=GRAY, va="center", ha="right")
-
-    card(18, 108, 196, 206, BAND, AXIS, "1. Causal Downsampling", [
-        r"5 s tail window $X$ ($250 \times 9$, 50 Hz)",
-        r"Prepend even past buffer $P$ ($\leq 50$)",
-        "Polyphase 1/2 with reflection",
-        "Retain target 125 samples (25 Hz)",
-        r"Train-only channel scale ($\mu, \sigma$)",
-        "Eliminates Eq. 1 edge step",
-    ], title_color=K, step=22.0)
-
-    card(244, 208, 252, 106, G_PALE, G, "2a. Reflection-Padded Hydra (9 axes)", [
-        r"Dilations $d \in \{1, 2, 4, 8\}$, pad $= 4d$ (reflect)",
-        r"64 groups $\times$ 8 zero-sum $L_1$ kernels ($Z, \Delta Z$)",
-        r"Max-value + min-count $\rightarrow$ 4,096 features",
-        r"Exact Eq. 2 offset invariance ($c\sum w_j = 0$)",
-    ], title_color=G, lw=1.15, step=16.0)
-
-    card(244, 108, 252, 86, P_PALE, P, "2b. Inertial Statistics (6 axes only)", [
-        r"Acc. & gyro. means (6) + SDs (6) $\rightarrow$ 12 features",
-        "Retains gravity tilt cue lost under Eq. 2",
-        "Excludes magnetic DC baselines by design",
-    ], title_color=P, lw=1.15, step=16.0)
-
-    card(526, 108, 198, 206, "#FAFAF8", AXIS, "3. Ridge & Causal EMA", [
-        "Concatenate [4,096 + 12] = 4,108",
-        "Class-balanced RidgeClassifierCV",
-        r"LOO-CV penalty grid $10^{-3}$ to $10^{3}$",
-        "Causal score smoothing (Eq. 3):",
-        r"  $q_t = 0.25\,s_t + 0.75\,q_{t-1}$",
-        r"Resets on new file or gap $> 5$ s",
-    ], title_color=K, step=22.0)
-
-    card(754, 108, 188, 206, "#F7FAF8", G, "Cross-Farm Effect (11 cows)", [
-        "Zero-pad 9-axis:  52.94% Lying F1",
-        "+ Reflect conv.:  74.32% (+21.39 pp)",
-        "+ Inertial stats: 75.00% (+3.14 prec.)",
-        r"+ EMA ($\alpha = 0.25$): 76.47% (5 seeds)",
-        "10-seed BoviFuse: 77.65% (+22.45 pp)",
-        r"Bout splits cut:  64.0% $\rightarrow$ 18.2%",
-    ], title_color=G, lw=1.15, step=22.0)
-
-    arrow(214, 245, 244, 260, G)
-    arrow(214, 175, 244, 152, P)
-    arrow(496, 260, 526, 245, G)
-    arrow(496, 152, 526, 175, P)
-    arrow(724, 211, 754, 211, G)
-
-    ax.add_patch(FancyBboxPatch((18, 16), 924, 74, boxstyle="round,pad=0,rounding_size=6", fc="#FAFAF8", ec=GRID, lw=0.8))
-    ax.text(32, 73, "Why zero padding breaks nine-axis lying detection:", fontsize=8.4, fontweight="bold", color=R, va="center")
-    ax.text(32, 50, r"A steady magnetic baseline $b\mathbf{1}$ creates a $-24.99\%$ / $+6.68\%$ step under zero-padded polyphase filtering (82.4% sample-0 variance) and edge spikes under zero-padded", fontsize=7.65, color=AXIS, va="center")
-    ax.text(32, 32, r"convolution. Reflection at both stages satisfies $D(x + b\mathbf{1}) = D(x) + b\mathbf{1}$ and $c\sum w_j = 0$, cutting 800 mG offset flips from 1,378 to 0 while retaining acc. tilt cues.", fontsize=7.65, color=AXIS, va="center")
-
-    Path(out_path).parent.mkdir(parents=True, exist_ok=True)
-    fig.savefig(out_path, dpi=240)
-    plt.close(fig)
-
-
 def generate_figures(data_dir, out_dir, only=None):
     _setup()
     d, out = Path(data_dir), Path(out_dir)
@@ -678,20 +602,3 @@ def generate_figures(data_dir, out_dir, only=None):
     if not want or "Fig15_smoothing" in want:
         _plot_smoothing(d, out, want)
     return [f for f in ALL_FIGURES if not want or f in want]
-
-
-def generate_readme_assets(data_dir, assets_dir):
-    assets = Path(assets_dir)
-    assets.mkdir(parents=True, exist_ok=True)
-    generate_overview_diagram(assets / "fig_overview.png")
-    generate_figures(data_dir, assets, only=["Fig10_resampling_stft", "Fig14_offset", "Fig15_smoothing"])
-    for src, dst in (
-        ("Fig10_resampling_stft", "fig_spectrum.png"),
-        ("Fig14_offset", "fig_offset.png"),
-        ("Fig15_smoothing", "fig_smoothing.png"),
-    ):
-        (assets / f"{src}.png").replace(assets / dst)
-        pdf_p = assets / f"{src}.pdf"
-        if pdf_p.exists():
-            pdf_p.unlink()
-    return ["fig_overview.png", "fig_spectrum.png", "fig_offset.png", "fig_smoothing.png"]

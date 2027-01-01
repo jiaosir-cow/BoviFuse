@@ -1,7 +1,7 @@
 import argparse
 import json
 from pathlib import Path
-from .figures import ALL_FIGURES, generate_figures, generate_readme_assets
+from .figures import ALL_FIGURES, generate_figures
 from .metrics import evaluate_predictions, verify_all
 from .model import ARMS_6, run_bovifuse, run_mrh, run_rf, run_spectral
 
@@ -22,7 +22,6 @@ def main(argv=None):
             p.add_argument("--out", type=Path, default=Path("figures"))
         if name == "figures":
             p.add_argument("--only", nargs="+", choices=ALL_FIGURES, default=None)
-            p.add_argument("--readme-assets", type=Path, default=None)
 
     p_rec = sub.add_parser("recompute", help="Recompute BoviFuse, RF, MRH, spectral audits, or prediction summaries from staged arrays.")
     p_rec.add_argument("--task", choices=("bovifuse", "rf", "mrh", "spectral", "eval"), required=True)
@@ -44,9 +43,6 @@ def main(argv=None):
     if args.cmd in ("figures", "all"):
         made = generate_figures(args.data_dir, args.out, getattr(args, "only", None))
         print(f"Generated {len(made)} figures in {args.out}")
-        if getattr(args, "readme_assets", None):
-            assets = generate_readme_assets(args.data_dir, args.readme_assets)
-            print(f"Generated {len(assets)} README assets in {args.readme_assets}")
     if args.cmd == "recompute":
         if args.task == "bovifuse":
             res = run_bovifuse(args.stage_dir, args.out, args.boundaries, args.arms, args.seeds,
