@@ -223,7 +223,7 @@ def _plot_benchmarks(d, out, want):
         _save(fig, out, "Fig07_v2_state_models")
 
     if not want or "Fig08_v2_normalisation" in want:
-        # Compact 50-version layout: Lying and Feeding F1 change (9 minus 6 axes)
+        # Lying and Feeding F1 change (9 minus 6 axes)
         delta = np.asarray(bm["v2_norm"]["class_deltas_pp"])  # rows: global A, global B, window A, window B; cols: S, L, W, F
         fig, ax = plt.subplots(figsize=(3.35, 2.15))
         fig.subplots_adjust(left=0.145, right=0.98, top=0.84, bottom=0.22)

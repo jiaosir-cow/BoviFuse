@@ -31,7 +31,7 @@
   </p>
 </div>
 
-Official implementation of **BoviFuse** for cross-farm dairy cow lying detection using 9-axis tail-root IMU recordings (`50 -> 25 Hz`, `5 s` windows). Zero padding in polyphase downsampling and dilated convolution converts steady magnetic offsets into broadband edge transients. BoviFuse enforces reflection padding across both stages, fuses 4,096 reflection-padded Hydra competition features with 12 inertial statistics (means and SDs of acceleration and angular velocity), and applies causal exponential score smoothing ($\alpha = 0.25$).
+Official implementation of **BoviFuse** for cross-farm dairy cow lying detection from 9-axis tail-root IMU recordings (`50 -> 25 Hz`, `5 s` windows). Zero padding in polyphase downsampling and dilated convolution converts steady magnetic offsets into broadband edge transients. BoviFuse enforces reflection padding across both stages, fuses 4,096 reflection-padded Hydra competition features with 12 inertial statistics (means and SDs of acceleration and angular velocity), and applies causal exponential score smoothing ($\alpha = 0.25$).
 
 <p align="center">
   <img src="assets/fig_framework.png" width="100%" alt="BoviFuse architecture">
@@ -39,20 +39,19 @@ Official implementation of **BoviFuse** for cross-farm dairy cow lying detection
 
 ## Results
 
-Cross-farm transfer from 8 cows at the source farm (10,011 windows) to 11 target-farm cows (2,735 windows):
+Cross-farm transfer from Farm 1 (8 cows, 10,011 windows) to Farm 2 (11 cows, 2,735 windows):
 
 | Model (9-axis) | Seeds | Macro-F1 (%) | Lying F1 (%) | Precision (%) | L → S (%) |
 |---|---:|---:|---:|---:|---:|
 | MRH baseline | 3 | 52.33 | 45.84 | 93.94 | 62.00 |
 | Hydra (zero conv.) | 5 | 53.56 | 52.94 | 94.51 | 54.80 |
 | Hydra (reflect conv.) | 5 | 60.72 | 74.32 | 91.04 | 28.91 |
-| **BoviFuse** (reflect + 12 inertial stats + EMA 0.25) | 5 | 64.32 | 76.47 | **95.75** | 29.47 |
-| **BoviFuse** (reflect + 12 inertial stats + EMA 0.25) | 10 | **64.70** | **77.65** | 95.60 | **27.76** |
+| **BoviFuse** | 10 | **64.70** | **77.65** | **95.60** | **27.76** |
 
-Key gains (10 seeds, crossed cow × seed 95% CI):
-- **Reflection vs zero padding:** **+22.45 pp** `[11.28, 35.46]` lying F1 (10/11 cows, 10/10 seeds); median ≥3 Hz magnetic power drops from `71.23%` to `8.96%` (offline context reference `9.00%`), with **0 / 8,205** prediction changes under `800 mG` offsets (`+Y` and `+Z`).
+Core gains (10 seeds, crossed cow × seed 95% CI):
+- **Reflection vs zero padding:** **+22.45 pp** `[11.28, 35.46]` lying F1 (10/11 cows, 10/10 seeds); median ≥3 Hz magnetic power drops from `71.23%` to `8.96%` (reference `9.00%`), with **0 / 8,205** prediction flips under `800 mG` offsets (`+Y` and `+Z`).
 - **Inertial statistics branch (at 5% FPR):** **+6.25 pp** `[2.85, 10.04]` lying recall over Hydra alone (`76.98%` vs `70.73%`; lying AP `94.33%` vs `91.83%`).
-- **Causal EMA smoothing ($\alpha = 0.25$):** cuts fragmented lying intervals from `64.00%` to `18.18%`.
+- **Causal EMA smoothing ($\alpha = 0.25$):** reduces fragmented lying bouts from `64.00%` to `18.18%`.
 
 <p align="center">
   <img src="assets/fig_spectrum.png" width="96%" alt="Zero extension vs reflection edge transient, STFT, and PSD">
@@ -75,7 +74,7 @@ Recompute models or spectral audits directly from [jiaosir-cow/cow-behavior](htt
 ```bash
 git clone https://github.com/jiaosir-cow/cow-behavior.git
 python -m bovifuse recompute --task spectral --stage-dir cow-behavior --boundaries constant reflect context
-python -m bovifuse recompute --task bovifuse --stage-dir cow-behavior --out runs/bovifuse --boundaries causal --arms nine_global six_global pad9_global --seeds 0 1 2 3 4
+python -m bovifuse recompute --task bovifuse --stage-dir cow-behavior --out runs/bovifuse --boundaries causal --arms nine_global --seeds 0 1 2 3 4
 python -m bovifuse recompute --task eval --stage-dir cow-behavior --preds runs/bovifuse/*.csv
 ```
 
@@ -90,9 +89,8 @@ preds = model.predict(X_test_25hz, segments=recording_segments)
 
 ## Dataset & tools
 
-- **Two-farm 9-axis dataset:** [jiaosir-cow/cow-behavior](https://github.com/jiaosir-cow/cow-behavior) (Farm 1 `Cow A–H`, 10,011 windows; Farm 2 `Cow 1–20`, 3,834 windows; 1,410 multi-layer intervals; CC BY 4.0)
+- **Two-farm 9-axis dataset:** [jiaosir-cow/cow-behavior](https://github.com/jiaosir-cow/cow-behavior) (2 farms, 28 cows, 13,845 windows, CC BY 4.0)
 - **Annotation platform:** [COWMATA Pro](https://www.cowmata.com/)
-- **Single-farm 3-axis dataset:** [jiaosir-cow/cowtail](https://github.com/jiaosir-cow/cowtail) (`5.12 s` triaxial acceleration)
 
 ## Structure
 
